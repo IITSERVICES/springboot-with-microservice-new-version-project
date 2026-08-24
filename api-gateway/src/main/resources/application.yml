@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: API-GATEWAY
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+
+            - id: Employee-Service
+              uri: lb://EMPLOYEE-SERVICE
+              predicates:
+                - Path=/api/v1/employees/**
+
+            - id: Department-Service
+              uri: lb://DEPARTMENT-SERVICE
+              predicates:
+                - Path=/dept/**
+
+server:
+  port: 9000
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

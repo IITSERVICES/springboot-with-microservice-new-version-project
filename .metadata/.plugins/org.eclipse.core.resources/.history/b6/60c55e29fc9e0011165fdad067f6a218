@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: DEPARTMENT-SERVICE
+server:
+  port: 8002
+

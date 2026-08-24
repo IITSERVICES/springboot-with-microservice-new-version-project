@@ -1,0 +1,5 @@
+package com.iits.feignclient;
+
+public interface DepartmentClient {
+
+}

@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: Api-Gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+          - id:Department-Service
+					  uri: lb://Department-Service
+

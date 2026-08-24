@@ -1,0 +1,84 @@
+package com.iits.services;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.iits.controller.Department;
+import com.iits.entity.Employee;
+import com.iits.exceptions.EmployeeNotFoundException;
+import com.iits.feignclient.DepartmentClient;
+import com.iits.repository.EmployeeRepository;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+
+@Service
+public class EmployeeService {
+
+ 	private EmployeeRepository employeeRepository;
+ 	@Autowired
+    private DepartmentClient departmentClient;
+
+    @CircuitBreaker(
+        name = "departmentService",
+        fallbackMethod = "departmentFallback"
+    )
+    public Department getDepartment(int id) {
+
+        return departmentClient.getDepartment(id);
+    }
+
+    public Department departmentFallback(int id, Exception ex) {
+
+        Department department = new Department();
+
+        department.setDeptId(id);
+        department.setDeptName("Department Service Unavailable");
+
+        return department;
+    }
+	public EmployeeService(EmployeeRepository employeeRepository) {
+		this.employeeRepository=employeeRepository;
+	}
+	public Employee addEmployee(Employee employee) {
+
+		return this.employeeRepository.save(employee);
+
+	}
+
+	public Employee updateEmployeeById(int id, Employee employee) {
+
+		// write the logic
+		Optional<Employee> op = this.isExistOrNot(id, employee);
+		if (op.isPresent()) {
+			Employee e = op.get();
+			e.setEname(employee.getEname());
+			e.setEsalary(employee.getEsalary());
+			return this.employeeRepository.save(e);
+
+		}
+		return null;
+
+	}
+
+	public Optional<Employee> isExistOrNot(int id, Employee employee) {
+		return this.employeeRepository.findById(id);
+
+	}
+
+	public Employee deleteEmployeeById(int id) {
+		Employee e = this.employeeRepository.findById(id)
+				.orElseThrow(() -> new EmployeeNotFoundException("EMPLOYEE NOT FOUND"));
+		this.employeeRepository.deleteById(id);
+		return e;
+
+	}
+
+	public Employee getEmployeeById(int id) {
+		Employee e = this.employeeRepository.findByDeptId(id)
+				.orElseThrow(() -> new EmployeeNotFoundException("EMPLOYEE NOT FOUND"));
+		 
+		return e;
+	}
+}

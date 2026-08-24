@@ -1,0 +1,12 @@
+server:
+  port: 8001
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      departmentService:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
